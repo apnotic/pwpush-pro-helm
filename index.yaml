@@ -3,6 +3,36 @@ entries:
   pwpush-pro:
   - apiVersion: v2
     appVersion: latest
+    created: "2026-11-30T18:23:39.623358923Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: 16.4.7
+    description: Password Pusher Pro - Securely exchange sensitive information with
+      automatic expiration and deletion
+    digest: 55f38603cddaa375b9c1756caa5fab2e7cf6f1486283b1b785f76f9f10b4b14e
+    home: https://pwpush.com
+    icon: https://eu.pwpush.com/icon.png
+    keywords:
+    - password
+    - secret
+    - sharing
+    - security
+    - encryption
+    maintainers:
+    - email: support@pwpush.com
+      name: Apnotic
+      url: https://apnotic.com
+    name: pwpush-pro
+    sources:
+    - https://github.com/apnotic/pwpush-pro-helm
+    type: application
+    urls:
+    - https://github.com/apnotic/pwpush-pro-helm/releases/download/pwpush-pro-0.2.0/pwpush-pro-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
+    appVersion: latest
     created: "2026-05-03T12:27:37.159251043Z"
     dependencies:
     - condition: postgresql.enabled
@@ -61,4 +91,4 @@ entries:
     urls:
     - https://github.com/apnotic/pwpush-pro-helm/releases/download/pwpush-pro-0.1.0/pwpush-pro-0.1.0.tgz
     version: 0.1.0
-generated: "2026-05-03T12:27:37.159278404Z"
+generated: "2026-11-30T18:23:39.623366845Z"
