@@ -41,6 +41,8 @@ secrets:
   existingSecretName: ""  # Use an existing Secret instead of auto-generating
 
 # Persistent storage for file uploads (and SQLite DBs for starter/advanced)
+# For local disk storage, size this for the retained volume of file pushes
+# (not just the in-flight upload). See README "Large file uploads".
 # For multi-replica deployments (Enterprise), use ReadWriteMany with a
 # compatible CSI driver (NFS, EFS, Azure Files, etc.)
 storage:
@@ -60,6 +62,14 @@ ingress:
   className: ""
   annotations: {}
   # cert-manager.io/cluster-issuer: letsencrypt-prod
+  #
+  # Large file uploads (ingress-nginx). Copy into annotations when using
+  # ingress-nginx. See README "Large file uploads" for Traefik, AWS ALB,
+  # GKE, Azure Application Gateway, and Cloudflare.
+  # nginx.ingress.kubernetes.io/proxy-body-size: "0"            # unlimited (or a documented cap, e.g. "1024m")
+  # nginx.ingress.kubernetes.io/proxy-request-buffering: "off"  # stream to the app; do not buffer the whole file
+  # nginx.ingress.kubernetes.io/proxy-read-timeout: "900"       # 15 min; match Thruster HTTP_READ_TIMEOUT
+  # nginx.ingress.kubernetes.io/proxy-send-timeout: "900"       # 15 min; match Thruster HTTP_WRITE_TIMEOUT
   hosts: []
   # - host: push.example.com
   #   paths:
@@ -75,16 +85,33 @@ resources: {}
   # limits:
   #   cpu: 500m
   #   memory: 512Mi
+  #   ephemeral-storage: 2Gi   # ~2x the largest file if uploads spool to /tmp
   # requests:
   #   cpu: 100m
   #   memory: 256Mi
+  #   ephemeral-storage: 1Gi
 
 replicaCount: 1
+
+# Large file uploads: Thruster (HTTP proxy in front of Rails) timeouts in seconds.
+# Image defaults are HTTP_READ_TIMEOUT=900 and HTTP_WRITE_TIMEOUT=900 (15 min,
+# about 1GB at ~10 Mbps). HTTP_IDLE_TIMEOUT stays at the image default of 60
+# (idle keep-alive connections only; it does not govern upload duration).
+# Values are injected into the pod only when set, so clearing a field leaves
+# the image default in place. extraEnv can still override any of these.
+# Operators with very large files or slow links can raise read/write (e.g. 3600).
+uploads:
+  httpReadTimeout: 900
+  httpWriteTimeout: 900
+  # httpIdleTimeout: 60
 
 # Additional environment variables (non-sensitive, stored in ConfigMap)
 # WARNING: Do NOT put secrets (passwords, API keys) here. Use extraSecretEnv instead.
 extraEnv: {}
   # RAILS_LOG_LEVEL: debug
+  # Thruster timeouts (same as uploads.* above; extraEnv wins if both are set):
+  # HTTP_READ_TIMEOUT: "3600"
+  # HTTP_WRITE_TIMEOUT: "3600"
 
 # Additional secret environment variables (sensitive, stored in Secret)
 extraSecretEnv: {}

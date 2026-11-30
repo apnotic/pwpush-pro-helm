@@ -58,6 +58,9 @@ spec:
       volumes:
         - name: tmp
           emptyDir:
+            # 100Mi is enough for general temp files. Large file uploads that
+            # spool to /tmp need ~2x the largest file; raise this (or omit
+            # sizeLimit) if you accept big pushes. See README "Large file uploads".
             sizeLimit: 100Mi
         - name: cache
           emptyDir:

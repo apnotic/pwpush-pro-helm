@@ -42,7 +42,7 @@ patches:
   # Add organizational labels to specific resources
   # - path: patches/add-labels.yaml
 
-  # Add annotations for external-dns or cert-manager
+  # Add annotations for external-dns, cert-manager, and large-upload ingress-nginx settings
   # - path: patches/add-annotations.yaml
 
   # Override resource limits beyond what values.yaml exposes

@@ -4,6 +4,10 @@ Password Pusher Pro Helm chart for Kubernetes.
 
 See the [repository README](../../README.md) for full documentation, quick start guides, and configuration reference.
 
+## Large file uploads
+
+The chart defaults Thruster `HTTP_READ_TIMEOUT` / `HTTP_WRITE_TIMEOUT` to **900** seconds and documents ingress-nginx annotations for unlimited body size, disabled request buffering, and 900s proxy timeouts. See the repository README [Large file uploads](../../README.md#large-file-uploads) section for Traefik, AWS ALB, GKE, Azure Application Gateway, Cloudflare's 100MB cap, `/tmp` ephemeral-storage, and PVC sizing.
+
 ## Installing the Chart
 
 ```bash

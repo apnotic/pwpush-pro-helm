@@ -16,10 +16,16 @@ metadata:
     # AWS ALB specific annotations (if using AWS Load Balancer Controller)
     # alb.ingress.kubernetes.io/scheme: internet-facing
     # alb.ingress.kubernetes.io/target-type: ip
+    # ALB default idle timeout is 60s; raise to match Thruster (900s / 15 min)
+    # alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=900
 
-    # NGINX specific annotations
-    # nginx.ingress.kubernetes.io/proxy-body-size: "50m"
-    # nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    # ingress-nginx: large file uploads. File pushes go through the app as one
+    # multipart POST, so the Ingress must allow the body and wait for the transfer.
+    # See the chart README "Large file uploads" for Traefik / ALB / GKE / Azure AppGW.
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"            # unlimited (or a documented cap, e.g. "1024m")
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"  # stream to the app; do not buffer the whole file
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "900"       # 15 min; match Thruster HTTP_READ_TIMEOUT
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "900"       # 15 min; match Thruster HTTP_WRITE_TIMEOUT
 ---
 apiVersion: v1
 kind: Service

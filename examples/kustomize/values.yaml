@@ -39,6 +39,11 @@ ingress:
   annotations:
     # cert-manager.io/cluster-issuer: letsencrypt-prod
     # external-dns.alpha.kubernetes.io/hostname: "pwpush.example.com"
+    # Large file uploads (ingress-nginx). See README "Large file uploads".
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "900"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "900"
   hosts:
     - host: pwpush.example.com
       paths:
@@ -86,9 +91,17 @@ autoscaling:
   maxReplicas: 5
   targetCPUUtilizationPercentage: 70
 
+# Thruster timeouts (seconds). Leave unset to use chart/image defaults (900/900).
+# HTTP_IDLE_TIMEOUT is idle keep-alive only (image default 60); do not raise it for uploads.
+uploads:
+  httpReadTimeout: 900
+  httpWriteTimeout: 900
+
 # Additional environment variables (non-sensitive)
 extraEnv: {}
   # RAILS_LOG_LEVEL: debug
+  # HTTP_READ_TIMEOUT: "3600"
+  # HTTP_WRITE_TIMEOUT: "3600"
 
 # Additional secret environment variables (sensitive)
 # Use this for API keys, passwords, etc.
