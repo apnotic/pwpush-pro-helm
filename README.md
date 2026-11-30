@@ -134,6 +134,8 @@ Common Kustomize use cases:
 | `ingress.hosts` | Ingress host rules | `[]` |
 | `ingress.tls` | Ingress TLS configuration | `[]` |
 
+ingress-nginx defaults cap request bodies at **1MB**. Copy the large-upload annotations from `values.yaml` (or see [Large file uploads](#large-file-uploads)) when you enable Ingress.
+
 ### Database (Enterprise)
 
 | Parameter | Description | Default |
@@ -151,6 +153,14 @@ Common Kustomize use cases:
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `secrets.existingSecretName` | Use an existing Kubernetes Secret | `""` |
+
+### Large file uploads (Thruster)
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `uploads.httpReadTimeout` | Thruster `HTTP_READ_TIMEOUT` (seconds). Injected only when set. | `900` |
+| `uploads.httpWriteTimeout` | Thruster `HTTP_WRITE_TIMEOUT` (seconds). Injected only when set. | `900` |
+| `uploads.httpIdleTimeout` | Thruster `HTTP_IDLE_TIMEOUT` (seconds). Leave unset; idle keep-alive only. | unset (`60` in the image) |
 
 ### Environment Variables
 
@@ -180,6 +190,10 @@ ingress:
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "900"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "900"
   hosts:
     - host: push.example.com
       paths:
@@ -190,6 +204,73 @@ ingress:
       hosts:
         - push.example.com
 ```
+
+## Large file uploads
+
+File pushes are uploaded through the application as one multipart POST, so every hop in front of the pod — Ingress, load balancer, CDN, and the in-container Thruster proxy — must allow the request body and wait long enough for the transfer. The container image and this chart default Thruster **read** and **write** timeouts to **900 seconds** (15 minutes; about 1GB at ~10 Mbps). Operators with very large files or slow links can raise them (for example **3600**).
+
+### Thruster timeouts
+
+The chart injects these into the pod ConfigMap **only when set**, so an empty value leaves the image default in place. `extraEnv` can still override them.
+
+```yaml
+uploads:
+  httpReadTimeout: 900    # HTTP_READ_TIMEOUT (seconds)
+  httpWriteTimeout: 900   # HTTP_WRITE_TIMEOUT (seconds)
+  # httpIdleTimeout: 60   # leave unset; idle keep-alive only, not upload duration
+```
+
+Or via `extraEnv`:
+
+```yaml
+extraEnv:
+  HTTP_READ_TIMEOUT: "3600"
+  HTTP_WRITE_TIMEOUT: "3600"
+```
+
+Do **not** raise `HTTP_IDLE_TIMEOUT` for large uploads. It only governs idle keep-alive connections (image default **60** seconds).
+
+### ingress-nginx
+
+ingress-nginx defaults `proxy-body-size` to **1m**, which returns **413** for larger bodies. Recommended annotations (also commented in `values.yaml` and set in `examples/kustomize/patches/add-annotations.yaml`):
+
+```yaml
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"            # unlimited (or a documented cap, e.g. "1024m")
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"  # stream to the app; do not buffer the whole file
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "900"       # match Thruster HTTP_READ_TIMEOUT
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "900"       # match Thruster HTTP_WRITE_TIMEOUT
+```
+
+### Other Ingress controllers
+
+| Controller | Body size | Timeouts (match 900s, or 3600 if you raised Thruster) |
+|------------|-----------|--------------------------------------------------------|
+| **Traefik** | Middleware `buffering.maxRequestBodyBytes: 0` (0 = unlimited) | `ServersTransport` `forwardingTimeouts.responseHeaderTimeout: 900s` (and/or entrypoint `respondingTimeouts.readTimeout` / `writeTimeout`) |
+| **AWS ALB** (AWS Load Balancer Controller) | ALB streams the body (no nginx-style 1m cap) | `alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=900` (ALB default idle timeout is 60s) |
+| **GKE** (GCE Ingress) | No nginx-style 1m cap; size via BackendConfig if you use Cloud Armor / WAF limits | `BackendConfig` `timeoutSec: 900` (GCE default is 30s). Annotate the Service: `cloud.google.com/backend-config: '{"default": "pwpush-pro"}'` |
+| **Azure Application Gateway** | If WAF is on, raise max request body size (WAF default is 128 KB) | `appgw.ingress.kubernetes.io/request-timeout: "900"` (default 30s) |
+
+### Cloudflare
+
+Typical Cloudflare plans cap HTTP request bodies at **100MB**. Uploads that pass through Cloudflare cannot exceed that unless your plan raises the cap or those routes skip Cloudflare.
+
+### Ephemeral storage (`/tmp`)
+
+The application may spool an in-flight multipart body under `/tmp`. Size node **ephemeral-storage** (or an `emptyDir` mounted at `/tmp`) to about **2× the largest file**. The security-hardening Kustomize example uses a **100Mi** `/tmp` emptyDir, which is too small for large pushes — raise `sizeLimit` (or omit it) if you accept big files.
+
+```yaml
+resources:
+  requests:
+    ephemeral-storage: 2Gi
+  limits:
+    ephemeral-storage: 4Gi
+```
+
+### PVC sizing (local disk)
+
+For local disk storage, `storage.size` must hold the **retained** volume of file pushes, not just the upload in flight. The Starter default is **5Gi**; raise it (and the storage class) to match how much you keep on disk. Object-storage backends (S3, GCS, Azure, and similar) still need the Thruster and Ingress timeouts above because the web form upload goes through the application.
 
 ## Backup & Recovery
 

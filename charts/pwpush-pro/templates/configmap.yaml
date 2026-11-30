@@ -17,6 +17,17 @@ metadata:
 data:
   PORT: "80"
   RAILS_ENV: "production"
+  {{- with .Values.uploads }}
+  {{- if and .httpReadTimeout (not (index (default dict $.Values.extraEnv) "HTTP_READ_TIMEOUT")) }}
+  HTTP_READ_TIMEOUT: {{ .httpReadTimeout | quote }}
+  {{- end }}
+  {{- if and .httpWriteTimeout (not (index (default dict $.Values.extraEnv) "HTTP_WRITE_TIMEOUT")) }}
+  HTTP_WRITE_TIMEOUT: {{ .httpWriteTimeout | quote }}
+  {{- end }}
+  {{- if and .httpIdleTimeout (not (index (default dict $.Values.extraEnv) "HTTP_IDLE_TIMEOUT")) }}
+  HTTP_IDLE_TIMEOUT: {{ .httpIdleTimeout | quote }}
+  {{- end }}
+  {{- end }}
   {{- range $key, $value := .Values.extraEnv }}
   {{ $key }}: {{ $value | quote }}
   {{- end }}

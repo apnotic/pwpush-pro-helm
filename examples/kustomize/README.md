@@ -81,7 +81,7 @@ kubectl apply -f rendered.yaml --namespace pwpush
 | `kustomization.yaml` | Main Kustomize configuration |
 | `values.yaml` | Helm values for the chart |
 | `patches/add-labels.yaml` | Add organizational labels for cost allocation |
-| `patches/add-annotations.yaml` | Add annotations for external-dns, monitoring |
+| `patches/add-annotations.yaml` | Add annotations for external-dns, monitoring, and large-upload ingress-nginx settings |
 | `patches/custom-resource-limits.yaml` | Fine-tune resource allocation |
 | `patches/inject-monitoring-sidecar.yaml` | Add monitoring agent sidecars |
 | `patches/security-hardening.yaml` | Apply security hardening |
