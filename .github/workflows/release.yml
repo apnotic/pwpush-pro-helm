@@ -36,3 +36,5 @@ jobs:
           skip_existing: true
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          # Relative to the chart directory; chart-releaser reads it from the packaged chart.
+          CR_RELEASE_NOTES_FILE: CHANGELOG.md

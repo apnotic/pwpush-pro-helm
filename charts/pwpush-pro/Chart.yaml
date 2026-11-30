@@ -27,3 +27,17 @@ dependencies:
     version: "16.4.7"
     repository: https://charts.bitnami.com/bitnami
     condition: postgresql.enabled
+
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: Large file upload support via uploads.httpReadTimeout and uploads.httpWriteTimeout (default 900). These set Thruster HTTP_READ_TIMEOUT/HTTP_WRITE_TIMEOUT; empty string uses the image default; extraEnv takes precedence.
+      links:
+        - name: GitHub PR
+          url: https://github.com/apnotic/pwpush-pro-helm/pull/4
+    - kind: added
+      description: ingress-nginx large-upload annotations documented in values.yaml and examples (proxy-body-size "0", proxy-request-buffering "off", proxy-read-timeout and proxy-send-timeout "900")
+    - kind: changed
+      description: Kustomize example no longer caps Ingress request body size at 50m
+    - kind: added
+      description: README "Large file uploads" section covering ingress-nginx, Traefik, AWS ALB, GKE, Azure Application Gateway, Cloudflare, and ephemeral storage

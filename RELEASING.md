@@ -4,12 +4,12 @@ This document explains how to release new versions of the Password Pusher Pro He
 
 ## How Releases Work
 
-Releases are fully automated via GitHub Actions:
+Two GitHub Actions workflows run independently on push to `main` (release does **not** wait for CI):
 
 1. **[CI workflow](.github/workflows/ci.yml)** runs on every push and PR -- lints and template-renders all three tiers (Starter, Advanced, Enterprise)
-2. **[Release workflow](.github/workflows/release.yml)** runs on push to `main` -- detects version changes in `Chart.yaml`, packages the chart, creates a GitHub Release, and updates `index.yaml` on the `gh-pages` branch
+2. **[Release workflow](.github/workflows/release.yml)** runs on every push to `main` -- detects version changes in `Chart.yaml`, packages the chart, creates a GitHub Release, and updates `index.yaml` on the `gh-pages` branch
 
-Customers consume the chart via:
+The chart is consumed via:
 
 ```bash
 helm repo add pwpush-pro https://apnotic.github.io/pwpush-pro-helm
@@ -29,7 +29,16 @@ Edit `charts/pwpush-pro/Chart.yaml` and bump the `version` field following [Sema
 
 If the release corresponds to a specific container image tag, also update `appVersion`.
 
-### 2. Update dependencies (if needed)
+### 2. Add release notes
+
+Every version bump **must** include both of the following in the same commit:
+
+1. **Changelog** -- add a new version section at the top of [`charts/pwpush-pro/CHANGELOG.md`](charts/pwpush-pro/CHANGELOG.md) (keep older sections). chart-releaser copies this whole file into the GitHub Release body, so put the newest version first.
+2. **Artifact Hub changelog** -- replace the `artifacthub.io/changes` annotation in `charts/pwpush-pro/Chart.yaml` with a structured list of this version's changes (`kind` + `description`). Valid kinds: `added`, `changed`, `deprecated`, `removed`, `fixed`, `security`.
+
+Do not bump `version` without these updates. The GitHub Release is created only when `Chart.yaml` `version` changes; notes added without a version bump do not rewrite an existing release.
+
+### 3. Update dependencies (if needed)
 
 Only required when changing the Bitnami PostgreSQL subchart version in `Chart.yaml`:
 
@@ -37,7 +46,7 @@ Only required when changing the Bitnami PostgreSQL subchart version in `Chart.ya
 helm dependency update charts/pwpush-pro
 ```
 
-### 3. Commit and push
+### 4. Commit and push
 
 ```bash
 git add -A
@@ -45,13 +54,13 @@ git commit -m "Release chart version X.Y.Z"
 git push
 ```
 
-CI will automatically lint and template-render all three tiers. If CI fails, fix the issue and push again -- the release workflow only runs after CI passes.
+CI and the release workflow both start on the push to `main`. They do not depend on each other -- a red CI run does not stop a release. Lint and template-render locally (or wait for the CI workflow on the PR) before merging.
 
-### 4. Verify
+### 5. Verify
 
 - Check [GitHub Actions](https://github.com/apnotic/pwpush-pro-helm/actions) for green CI and Release runs
-- Confirm the new [GitHub Release](https://github.com/apnotic/pwpush-pro-helm/releases) was created
-- Optionally verify from the customer side:
+- Confirm the new [GitHub Release](https://github.com/apnotic/pwpush-pro-helm/releases) was created and its body matches `CHANGELOG.md`
+- Optionally verify the published chart:
 
 ```bash
 helm repo update
@@ -64,12 +73,13 @@ When a new Password Pusher Pro container image is published to `registry.apnotic
 
 1. Update `appVersion` in `Chart.yaml` to match the new image tag
 2. Bump the chart `version` (at minimum a patch bump)
-3. Commit and push
+3. Add a changelog entry and refresh `artifacthub.io/changes`
+4. Commit and push
 
 ## Rollback
 
 - Previous chart versions remain available in the Helm repo
-- Customers can pin to a specific version: `helm install ... --version 0.1.0`
+- Pin to a specific version: `helm install ... --version 0.1.0`
 - To remove a broken release, delete the GitHub Release and re-run the workflow
 
 ## Notes
@@ -77,3 +87,4 @@ When a new Password Pusher Pro container image is published to `registry.apnotic
 - The `gh-pages` branch is managed automatically by chart-releaser. Do not edit it manually.
 - Chart releases are immutable. To fix a released version, bump the version number and release again.
 - The `skip_existing: true` flag in the release workflow prevents failures when re-pushing the same version.
+- `CR_RELEASE_NOTES_FILE` is `CHANGELOG.md`, relative to the chart directory. chart-releaser v1.6.1 reads that file from the packaged chart; if it is missing, the GitHub Release body falls back to the chart `description`.
