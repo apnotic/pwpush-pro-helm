@@ -2,7 +2,7 @@ apiVersion: v2
 name: pwpush-pro
 description: Password Pusher Pro - Securely exchange sensitive information with automatic expiration and deletion
 type: application
-version: 0.2.0
+version: 0.2.1
 appVersion: "latest"
 
 home: https://pwpush.com
@@ -27,3 +27,8 @@ dependencies:
     version: "16.4.7"
     repository: https://charts.bitnami.com/bitnami
     condition: postgresql.enabled
+
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: uploads.maxRequestBody default 1073741824 (1 GiB) sets Thruster MAX_REQUEST_BODY; 0 is unlimited; empty omits the env var so the image default applies; extraEnv takes precedence.

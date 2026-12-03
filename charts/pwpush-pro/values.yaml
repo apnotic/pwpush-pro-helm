@@ -93,25 +93,30 @@ resources: {}
 
 replicaCount: 1
 
-# Large file uploads: Thruster (HTTP proxy in front of Rails) timeouts in seconds.
-# Image defaults are HTTP_READ_TIMEOUT=900 and HTTP_WRITE_TIMEOUT=900 (15 min,
-# about 1GB at ~10 Mbps). HTTP_IDLE_TIMEOUT stays at the image default of 60
-# (idle keep-alive connections only; it does not govern upload duration).
-# Values are injected into the pod only when set, so clearing a field leaves
-# the image default in place. extraEnv can still override any of these.
-# Operators with very large files or slow links can raise read/write (e.g. 3600).
+# Large file uploads: Thruster (HTTP proxy in front of Rails) timeouts and
+# request body cap. Image defaults are HTTP_READ_TIMEOUT=900,
+# HTTP_WRITE_TIMEOUT=900 (15 min, about 1GB at ~10 Mbps), and
+# MAX_REQUEST_BODY=1073741824 (1 GiB). HTTP_IDLE_TIMEOUT stays at the image
+# default of 60 (idle keep-alive connections only; it does not govern upload
+# duration). Values are injected into the pod only when set, so clearing a
+# field leaves the image default in place. extraEnv can still override any of
+# these. Operators with very large files or slow links can raise read/write
+# (e.g. 3600) and MAX_REQUEST_BODY. Set maxRequestBody to 0 for unlimited.
 uploads:
   httpReadTimeout: 900
   httpWriteTimeout: 900
+  maxRequestBody: "1073741824"  # 1 GiB; 0 = unlimited
   # httpIdleTimeout: 60
 
 # Additional environment variables (non-sensitive, stored in ConfigMap)
 # WARNING: Do NOT put secrets (passwords, API keys) here. Use extraSecretEnv instead.
 extraEnv: {}
   # RAILS_LOG_LEVEL: debug
-  # Thruster timeouts (same as uploads.* above; extraEnv wins if both are set):
+  # Thruster timeouts / body cap (same as uploads.* above; extraEnv wins if both are set):
   # HTTP_READ_TIMEOUT: "3600"
   # HTTP_WRITE_TIMEOUT: "3600"
+  # MAX_REQUEST_BODY: "0"  # unlimited
+
 
 # Additional secret environment variables (sensitive, stored in Secret)
 extraSecretEnv: {}

@@ -91,17 +91,20 @@ autoscaling:
   maxReplicas: 5
   targetCPUUtilizationPercentage: 70
 
-# Thruster timeouts (seconds). Leave unset to use chart/image defaults (900/900).
+# Thruster timeouts (seconds) and body cap (bytes). Leave unset to use
+# chart/image defaults (900/900 and 1 GiB). Set maxRequestBody to 0 for unlimited.
 # HTTP_IDLE_TIMEOUT is idle keep-alive only (image default 60); do not raise it for uploads.
 uploads:
   httpReadTimeout: 900
   httpWriteTimeout: 900
+  maxRequestBody: "1073741824"
 
 # Additional environment variables (non-sensitive)
 extraEnv: {}
   # RAILS_LOG_LEVEL: debug
   # HTTP_READ_TIMEOUT: "3600"
   # HTTP_WRITE_TIMEOUT: "3600"
+  # MAX_REQUEST_BODY: "0"
 
 # Additional secret environment variables (sensitive)
 # Use this for API keys, passwords, etc.
