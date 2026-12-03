@@ -27,6 +27,11 @@ data:
   {{- if and .httpIdleTimeout (not (index (default dict $.Values.extraEnv) "HTTP_IDLE_TIMEOUT")) }}
   HTTP_IDLE_TIMEOUT: {{ .httpIdleTimeout | quote }}
   {{- end }}
+  {{- /* 0 is a valid MAX_REQUEST_BODY (unlimited); do not treat it as unset.
+       Render via printf so YAML integers are not emitted in scientific notation. */}}
+  {{- if and (hasKey . "maxRequestBody") (or (eq (.maxRequestBody | toString) "0") .maxRequestBody) (not (hasKey (default dict $.Values.extraEnv) "MAX_REQUEST_BODY")) }}
+  MAX_REQUEST_BODY: {{ printf "%.0f" (.maxRequestBody | float64) | quote }}
+  {{- end }}
   {{- end }}
   {{- range $key, $value := .Values.extraEnv }}
   {{ $key }}: {{ $value | quote }}

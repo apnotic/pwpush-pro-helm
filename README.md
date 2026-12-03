@@ -160,6 +160,7 @@ ingress-nginx defaults cap request bodies at **1MB**. Copy the large-upload anno
 |-----------|-------------|---------|
 | `uploads.httpReadTimeout` | Thruster `HTTP_READ_TIMEOUT` (seconds). Injected only when set. | `900` |
 | `uploads.httpWriteTimeout` | Thruster `HTTP_WRITE_TIMEOUT` (seconds). Injected only when set. | `900` |
+| `uploads.maxRequestBody` | Thruster `MAX_REQUEST_BODY` (bytes). Injected only when set. `0` is unlimited. | `1073741824` (1 GiB) |
 | `uploads.httpIdleTimeout` | Thruster `HTTP_IDLE_TIMEOUT` (seconds). Leave unset; idle keep-alive only. | unset (`60` in the image) |
 
 ### Environment Variables
@@ -207,17 +208,18 @@ ingress:
 
 ## Large file uploads
 
-File pushes are uploaded through the application as one multipart POST, so every hop in front of the pod — Ingress, load balancer, CDN, and the in-container Thruster proxy — must allow the request body and wait long enough for the transfer. The container image and this chart default Thruster **read** and **write** timeouts to **900 seconds** (15 minutes; about 1GB at ~10 Mbps). Operators with very large files or slow links can raise them (for example **3600**).
+File pushes are uploaded through the application as one multipart POST, so every hop in front of the pod — Ingress, load balancer, CDN, and the in-container Thruster proxy — must allow the request body and wait long enough for the transfer. The container image and this chart default Thruster **read** and **write** timeouts to **900 seconds** (15 minutes; about 1GB at ~10 Mbps) and cap `MAX_REQUEST_BODY` at **1 GiB** (`1073741824` bytes). Operators with very large files or slow links can raise the timeouts (for example **3600**) and `MAX_REQUEST_BODY`. Set `maxRequestBody` to **0** to restore an unlimited body.
 
-### Thruster timeouts
+### Thruster timeouts and body cap
 
 The chart injects these into the pod ConfigMap **only when set**, so an empty value leaves the image default in place. `extraEnv` can still override them.
 
 ```yaml
 uploads:
-  httpReadTimeout: 900    # HTTP_READ_TIMEOUT (seconds)
-  httpWriteTimeout: 900   # HTTP_WRITE_TIMEOUT (seconds)
-  # httpIdleTimeout: 60   # leave unset; idle keep-alive only, not upload duration
+  httpReadTimeout: 900           # HTTP_READ_TIMEOUT (seconds)
+  httpWriteTimeout: 900          # HTTP_WRITE_TIMEOUT (seconds)
+  maxRequestBody: "1073741824"   # MAX_REQUEST_BODY (1 GiB); 0 = unlimited
+  # httpIdleTimeout: 60          # leave unset; idle keep-alive only, not upload duration
 ```
 
 Or via `extraEnv`:
@@ -226,13 +228,14 @@ Or via `extraEnv`:
 extraEnv:
   HTTP_READ_TIMEOUT: "3600"
   HTTP_WRITE_TIMEOUT: "3600"
+  MAX_REQUEST_BODY: "0"          # unlimited
 ```
 
 Do **not** raise `HTTP_IDLE_TIMEOUT` for large uploads. It only governs idle keep-alive connections (image default **60** seconds).
 
 ### ingress-nginx
 
-ingress-nginx defaults `proxy-body-size` to **1m**, which returns **413** for larger bodies. Recommended annotations (also commented in `values.yaml` and set in `examples/kustomize/patches/add-annotations.yaml`):
+ingress-nginx defaults `proxy-body-size` to **1m**, which returns **413** for larger bodies. Recommended annotations (also commented in `values.yaml` and set in `examples/kustomize/patches/add-annotations.yaml`). `proxy-body-size: "0"` leaves the Ingress unlimited; Thruster then applies the 1 GiB `MAX_REQUEST_BODY` cap:
 
 ```yaml
 ingress:
