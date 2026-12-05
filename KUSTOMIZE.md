@@ -294,7 +294,7 @@ base/
 helmCharts:
   - name: pwpush-pro
     repo: https://apnotic.github.io/pwpush-pro-helm
-    version: 0.1.1
+    version: 0.2.4
     releaseName: pwpush-pro
     namespace: pwpush
     valuesFile: values.yaml
@@ -637,7 +637,7 @@ Always pin to specific chart versions for reproducibility:
 ```yaml
 helmCharts:
   - name: pwpush-pro
-    version: 0.1.1  # Pin this!
+    version: 0.2.4  # Pin this!
     # NOT: version: latest
 ```
 

@@ -30,6 +30,9 @@ jobs:
         run: |
           helm repo add bitnami https://charts.bitnami.com/bitnami
 
+      # cr index --push clones gh-pages and git-adds only index.yaml.
+      # Extra files on that branch (index.html, .nojekyll) are preserved.
+      # Do not enable packages-with-index or recreate gh-pages as an orphan.
       - name: Run chart-releaser
         uses: helm/chart-releaser-action@92c6b97fa9f664492a2592e0d1d80bc6bf378957 # v1.9.0
         with:

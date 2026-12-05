@@ -58,7 +58,7 @@ helm install pwpush-pro pwpush-pro/pwpush-pro \
 # helmCharts:
 #   - name: pwpush-pro
 #     repo: https://apnotic.github.io/pwpush-pro-helm
-#     version: 0.1.1
+#     version: 0.2.4
 #     releaseName: pwpush-pro
 #     namespace: pwpush
 #     valuesFile: values.yaml
