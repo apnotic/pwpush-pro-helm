@@ -1,6 +1,7 @@
 # Password Pusher Pro - Advanced Edition Values
 #
-# Usage: helm install my-push pwpush-pro/pwpush-pro -f values-advanced.yaml --set license.key=XXX
+# Usage: helm install my-push pwpush-pro/pwpush-pro -f values-advanced.yaml \
+#   --set license.key=XXX --set license.region=YOUR_REGION
 
 edition: advanced
 

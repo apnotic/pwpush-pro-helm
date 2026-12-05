@@ -5,13 +5,25 @@
 {{- if and (not .Values.secrets.existingSecretName) (not .Values.license.key) }}
 {{- fail "license.key is required. Provide it with --set license.key=YOUR_LICENSE_KEY" }}
 {{- end }}
+{{- /* Fresh install only: license.region is required (values and README already say so).
+    Upgrades must not fail — existing releases may have an empty region in values. */}}
+{{- if and .Release.IsInstall (not .Values.license.region) (not .Values.secrets.existingSecretName) }}
+{{- fail "license.region is required on install. Provide it with --set license.region=YOUR_REGION (the region from your Password Pusher Pro license). Existing releases can helm upgrade without it; NOTES will warn until it is set." }}
+{{- end }}
 {{- if and (eq .Values.database.type "postgresql") (not .Values.postgresql.enabled) (not .Values.secrets.existingSecretName) (not .Values.database.host) }}
 {{- fail "database.host is required when database.type=postgresql and postgresql.enabled=false" }}
 {{- end }}
+{{- /* Fresh install only: a generated password cannot connect to an existing external database.
+    Upgrades must not fail — lookup reuses DB_PASSWORD from the existing Secret when present. */}}
+{{- if and .Release.IsInstall (eq .Values.database.type "postgresql") (not .Values.postgresql.enabled) (not .Values.database.password) (not .Values.database.existingSecretName) (not .Values.secrets.existingSecretName) }}
+{{- fail "External PostgreSQL requires a password on install. Set database.password (for example --set database.password=YOUR_DB_PASSWORD) or set database.existingSecretName to a Secret with keys DB_PASSWORD, DATABASE_URL, CACHE_DATABASE_URL, CABLE_DATABASE_URL, QUEUE_DATABASE_URL, and BLAZER_DATABASE_URL. A generated password cannot connect to an existing database. Bundled PostgreSQL (postgresql.enabled=true) is unaffected." }}
+{{- end }}
 {{- /* Fresh install only: Bitnami generates a different password than the app unless they share existingSecret.
-    Upgrades must not fail — Postgres keeps the original password in its data volume. */}}
-{{- if and .Release.IsInstall .Values.postgresql.enabled (not .Values.postgresql.auth.existingSecret) }}
-{{- fail "Bundled PostgreSQL requires postgresql.auth.existingSecret on install so the app and Bitnami share the same password. Set it to a Secret with keys 'password' and 'postgres-password' (for example --set postgresql.auth.existingSecret=<release-name>-pwpush-pro). Without it, Bitnami generates a different password than the app uses. Starter/Advanced and Enterprise with an external database are unaffected." }}
+    Upgrades must not fail — Postgres keeps the original password in its data volume.
+    Helm cannot copy database.existingSecretName into the subchart; set
+    postgresql.auth.existingSecret to that same name when both are used. */}}
+{{- if and .Release.IsInstall .Values.postgresql.enabled (not (dig "auth" "existingSecret" "" .Values.postgresql)) }}
+{{- fail "Bundled PostgreSQL requires postgresql.auth.existingSecret on install so the app and Bitnami share the same password. Set it to a Secret with keys 'password' and 'postgres-password' (for example --set postgresql.auth.existingSecret=<release-name>-pwpush-pro). If you set database.existingSecretName, set postgresql.auth.existingSecret to that same name so Bitnami uses it. Without a shared Secret, Bitnami generates a different password than the app uses. Starter/Advanced and Enterprise with an external database are unaffected." }}
 {{- end }}
 apiVersion: v1
 kind: ConfigMap

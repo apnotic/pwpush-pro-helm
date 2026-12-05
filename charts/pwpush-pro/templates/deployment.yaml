@@ -11,10 +11,16 @@ spec:
   {{- $strategy := .Values.strategy | default dict }}
   {{- if $strategy.type }}
   strategy:
+    {{- if eq $strategy.type "Recreate" }}
+    type: Recreate
+    rollingUpdate: null
+    {{- else }}
     {{- toYaml $strategy | nindent 4 }}
+    {{- end }}
   {{- else if eq .Values.database.type "sqlite" }}
   strategy:
     type: Recreate
+    rollingUpdate: null
   {{- else }}
   strategy:
     type: RollingUpdate
@@ -57,6 +63,10 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ include "pwpush-pro.secretName" . }}
+            {{- if .Values.database.existingSecretName }}
+            - secretRef:
+                name: {{ .Values.database.existingSecretName }}
+            {{- end }}
             - configMapRef:
                 name: {{ include "pwpush-pro.fullname" . }}-config
           startupProbe:

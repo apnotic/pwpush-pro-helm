@@ -25,19 +25,19 @@ jobs:
         run: helm dependency update charts/pwpush-pro
 
       - name: Lint - Starter
-        run: helm lint charts/pwpush-pro --set license.key=test
+        run: helm lint charts/pwpush-pro --set license.key=test --set license.region=test
 
       - name: Lint - Advanced
-        run: helm lint charts/pwpush-pro -f charts/pwpush-pro/values-advanced.yaml --set license.key=test
+        run: helm lint charts/pwpush-pro -f charts/pwpush-pro/values-advanced.yaml --set license.key=test --set license.region=test
 
       - name: Lint - Enterprise
-        run: helm lint charts/pwpush-pro -f charts/pwpush-pro/values-enterprise.yaml --set license.key=test
+        run: helm lint charts/pwpush-pro -f charts/pwpush-pro/values-enterprise.yaml --set license.key=test --set license.region=test --set postgresql.auth.existingSecret=test-release-pwpush-pro
 
       - name: Template - Starter
-        run: helm template test-release charts/pwpush-pro --set license.key=test > /dev/null
+        run: helm template test-release charts/pwpush-pro --set license.key=test --set license.region=test > /dev/null
 
       - name: Template - Advanced
-        run: helm template test-release charts/pwpush-pro -f charts/pwpush-pro/values-advanced.yaml --set license.key=test > /dev/null
+        run: helm template test-release charts/pwpush-pro -f charts/pwpush-pro/values-advanced.yaml --set license.key=test --set license.region=test > /dev/null
 
       - name: Template - Enterprise
-        run: helm template test-release charts/pwpush-pro -f charts/pwpush-pro/values-enterprise.yaml --set license.key=test --set postgresql.auth.existingSecret=test-release-pwpush-pro > /dev/null
+        run: helm template test-release charts/pwpush-pro -f charts/pwpush-pro/values-enterprise.yaml --set license.key=test --set license.region=test --set postgresql.auth.existingSecret=test-release-pwpush-pro > /dev/null

@@ -33,7 +33,19 @@ database:
   port: 5432
   name: pwpush-pro
   user: pwpush-pro
-  password: ""  # Auto-generated if empty and postgresql.enabled=true
+  # Bundled Postgres (postgresql.enabled=true): auto-generated if empty.
+  # External Postgres: required on install unless existingSecretName is set.
+  # A generated password cannot connect to an existing database.
+  password: ""
+  # Existing Secret the app reads for DB credentials (envFrom). Unset: no
+  # change; credentials stay in the chart-managed Secret. When set, the
+  # chart does not generate DB keys. App keys:
+  #   DB_PASSWORD, DATABASE_URL, CACHE_DATABASE_URL, CABLE_DATABASE_URL,
+  #   QUEUE_DATABASE_URL, BLAZER_DATABASE_URL
+  # Bundled Postgres: also set postgresql.auth.existingSecret to this
+  # same name (Helm cannot pass it into the Bitnami subchart for you)
+  # and include Bitnami keys:
+  #   password, postgres-password
   existingSecretName: ""
 
 # Secrets configuration

@@ -10,7 +10,53 @@ WARNING: No license key provided. Set license.key to activate your installation:
 
 {{- end }}
 
-{{- if and .Release.IsUpgrade .Values.postgresql.enabled (not .Values.postgresql.auth.existingSecret) }}
+{{- if and .Release.IsUpgrade (not .Values.license.region) (not .Values.secrets.existingSecretName) }}
+
+************************************************************************
+WARNING: license.region is not set.
+
+Set it to the region from your Password Pusher Pro license:
+
+  helm upgrade {{ .Release.Name }} pwpush-pro/pwpush-pro \
+    --set license.region=YOUR_REGION
+
+If LICENSE_REGION is already in an existing Secret, set
+secrets.existingSecretName instead. This release was not changed;
+the warning is so a future install does not fail.
+************************************************************************
+
+{{- end }}
+
+{{- if and .Release.IsUpgrade (eq .Values.database.type "postgresql") (not .Values.postgresql.enabled) (not .Values.database.password) (not .Values.database.existingSecretName) (not .Values.secrets.existingSecretName) }}
+
+************************************************************************
+WARNING: database.password is not set for the external PostgreSQL server.
+
+This release keeps the current Secret (including DB_PASSWORD reused via
+lookup when that key already exists). A newly generated password cannot
+connect to your database. Set the current password, or point at a Secret
+that already has it:
+
+  helm upgrade {{ .Release.Name }} pwpush-pro/pwpush-pro \
+    --set database.password=YOUR_DB_PASSWORD
+
+  # or
+
+  helm upgrade {{ .Release.Name }} pwpush-pro/pwpush-pro \
+    --set database.existingSecretName=YOUR_DB_SECRET
+
+Required keys when using database.existingSecretName:
+  - DB_PASSWORD
+  - DATABASE_URL
+  - CACHE_DATABASE_URL
+  - CABLE_DATABASE_URL
+  - QUEUE_DATABASE_URL
+  - BLAZER_DATABASE_URL
+************************************************************************
+
+{{- end }}
+
+{{- if and .Release.IsUpgrade .Values.postgresql.enabled (not (dig "auth" "existingSecret" "" .Values.postgresql)) }}
 
 ************************************************************************
 WARNING: postgresql.auth.existingSecret is not set.
@@ -28,6 +74,10 @@ Example (only if this Secret already holds the current Postgres password):
 
   helm upgrade {{ .Release.Name }} pwpush-pro/pwpush-pro \
     --set postgresql.auth.existingSecret={{ include "pwpush-pro.dbSecretName" . }}
+
+If the app should read DB credentials from a separate Secret, set
+database.existingSecretName to that name AND set
+postgresql.auth.existingSecret to the same name so Bitnami uses it.
 ************************************************************************
 
 {{- end }}
