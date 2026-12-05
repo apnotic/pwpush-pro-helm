@@ -8,6 +8,17 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  {{- $strategy := .Values.strategy | default dict }}
+  {{- if $strategy.type }}
+  strategy:
+    {{- toYaml $strategy | nindent 4 }}
+  {{- else if eq .Values.database.type "sqlite" }}
+  strategy:
+    type: Recreate
+  {{- else }}
+  strategy:
+    type: RollingUpdate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "pwpush-pro.selectorLabels" . | nindent 6 }}

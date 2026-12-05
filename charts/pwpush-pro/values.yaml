@@ -93,6 +93,14 @@ resources: {}
 
 replicaCount: 1
 
+# Deployment update strategy. Empty uses Recreate for SQLite (Starter/Advanced,
+# ReadWriteOnce volume) so upgrades do not hang on the volume or run
+# migrations while the old pod is still live. PostgreSQL (Enterprise) keeps
+# the Kubernetes default RollingUpdate. Override with e.g.:
+#   strategy:
+#     type: RollingUpdate
+strategy: {}
+
 # Large file uploads: Thruster (HTTP proxy in front of Rails) timeouts and
 # request body cap. Image defaults are HTTP_READ_TIMEOUT=900,
 # HTTP_WRITE_TIMEOUT=900 (15 min, about 1GB at ~10 Mbps), and

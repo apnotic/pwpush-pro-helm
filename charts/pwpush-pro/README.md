@@ -20,4 +20,6 @@ helm install my-push pwpush-pro/pwpush-pro --set license.key=YOUR_KEY --set imag
 - `values-advanced.yaml` -- Advanced Edition overrides
 - `values-enterprise.yaml` -- Enterprise Edition overrides (PostgreSQL, HA)
 
+Starter and Advanced (SQLite) default to Deployment `strategy.type: Recreate`. Enterprise (PostgreSQL) keeps RollingUpdate. Override with `strategy.type`.
+
 Enterprise's bundled database is Postgres 17 (`docker.io/bitnamilegacy/postgresql:17.6.0-debian-12-r4`). Those images are frozen; production should use an external or managed PostgreSQL. See the repository README [Database (Enterprise)](../../README.md#database-enterprise) section.

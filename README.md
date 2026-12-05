@@ -114,6 +114,7 @@ Common Kustomize use cases:
 | `image.tag` | Container image tag | `latest` |
 | `imagePullSecrets` | Image pull secrets for private registry | `[]` |
 | `replicaCount` | Number of pod replicas | `1` |
+| `strategy` | Deployment update strategy. Empty: Recreate for SQLite, RollingUpdate for PostgreSQL. Set `strategy.type` to override | `{}` |
 | `resources` | CPU/memory resource requests and limits | `{}` |
 
 ### Storage
@@ -307,6 +308,8 @@ helm upgrade my-push pwpush-pro/pwpush-pro
 ```
 
 Encryption keys and database data are preserved automatically across upgrades.
+
+Starter and Advanced (SQLite on a ReadWriteOnce volume) use `strategy.type: Recreate` so the old pod is stopped before the new one starts. That avoids a hung upgrade on the volume and running migrations while the old pod is still live. Enterprise (PostgreSQL) keeps RollingUpdate. Override with `strategy.type` if needed.
 
 ## Uninstalling
 
