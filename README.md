@@ -147,11 +147,18 @@ ingress-nginx defaults cap request bodies at **1MB**. Copy the large-upload anno
 | `database.user` | Database user | `pwpush-pro` |
 | `database.password` | Database password (auto-generated if empty) | `""` |
 | `postgresql.enabled` | Deploy bundled PostgreSQL subchart | `false` |
+| `postgresql.auth.existingSecret` | Secret shared by the app and bundled Postgres (`password` and `postgres-password` keys). Required on install when `postgresql.enabled` is true; upgrades warn in NOTES instead of failing | `""` |
 | `postgresql.image.registry` | Bundled PostgreSQL image registry | `docker.io` |
 | `postgresql.image.repository` | Bundled PostgreSQL image repository | `bitnamilegacy/postgresql` |
 | `postgresql.image.tag` | Bundled PostgreSQL image tag (Postgres 17) | `17.6.0-debian-12-r4` |
 
 The bundled database is **Postgres 17** via frozen [bitnamilegacy](https://hub.docker.com/r/bitnamilegacy/postgresql) images (no further updates). It matches self-hosted Pro (`postgres:17-alpine`). For production, use an external or managed PostgreSQL: set `postgresql.enabled: false` and `database.host` (see `examples/enterprise-external-db.yaml`).
+
+**Bundled PostgreSQL requires `postgresql.auth.existingSecret`.** Without it, Bitnami generates a different password than the app uses, so the app cannot connect.
+
+- **Install:** the chart fails to render if Enterprise uses the bundled subchart (`postgresql.enabled: true`) and `postgresql.auth.existingSecret` is empty. Set it to a Secret with keys `password` and `postgres-password` (the app Secret created by this chart already includes those keys; `--set postgresql.auth.existingSecret=<release-name>-pwpush-pro`).
+- **Upgrade:** the chart does not fail. Postgres keeps the original password in its data volume, so a newly generated password would not work. NOTES prints a warning telling you to point `postgresql.auth.existingSecret` at a Secret that contains the **current** database password (same keys).
+- Starter, Advanced, and Enterprise with an external database (`postgresql.enabled: false`) are unaffected.
 
 ### Secrets
 

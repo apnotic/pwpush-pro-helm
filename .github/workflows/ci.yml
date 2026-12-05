@@ -40,4 +40,4 @@ jobs:
         run: helm template test-release charts/pwpush-pro -f charts/pwpush-pro/values-advanced.yaml --set license.key=test > /dev/null
 
       - name: Template - Enterprise
-        run: helm template test-release charts/pwpush-pro -f charts/pwpush-pro/values-enterprise.yaml --set license.key=test > /dev/null
+        run: helm template test-release charts/pwpush-pro -f charts/pwpush-pro/values-enterprise.yaml --set license.key=test --set postgresql.auth.existingSecret=test-release-pwpush-pro > /dev/null
