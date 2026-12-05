@@ -1,6 +1,8 @@
-# Password Pusher Pro - Helm Charts (Beta)
+# Password Pusher Pro - Helm Charts
 
-Official Helm charts for deploying [Password Pusher Pro](https://pwpush.com) on Kubernetes.
+Helm chart for deploying self-hosted Password Pusher Pro on Kubernetes.
+
+Chart version **0.2.3**, `appVersion` **1.11.0**. `image.tag` is empty by default and follows `appVersion` (for example `registry.apnotic.com/pwpush-pro:1.11.0`). Pin `image.tag` to override.
 
 ## Prerequisites
 
@@ -45,6 +47,7 @@ curl -O https://raw.githubusercontent.com/apnotic/pwpush-pro-helm/main/charts/pw
 ```bash
 helm install my-push pwpush-pro/pwpush-pro \
   --set license.key=YOUR_LICENSE_KEY \
+  --set license.region=YOUR_REGION \
   --set imagePullSecrets[0].name=regcred
 ```
 
@@ -54,6 +57,7 @@ helm install my-push pwpush-pro/pwpush-pro \
 helm install my-push pwpush-pro/pwpush-pro \
   -f values-advanced.yaml \
   --set license.key=YOUR_LICENSE_KEY \
+  --set license.region=YOUR_REGION \
   --set imagePullSecrets[0].name=regcred
 ```
 
@@ -63,6 +67,7 @@ helm install my-push pwpush-pro/pwpush-pro \
 helm install my-push pwpush-pro/pwpush-pro \
   -f values-enterprise.yaml \
   --set license.key=YOUR_LICENSE_KEY \
+  --set license.region=YOUR_REGION \
   --set imagePullSecrets[0].name=regcred \
   --set postgresql.auth.existingSecret=my-push-pwpush-pro
 ```
@@ -101,6 +106,7 @@ Common Kustomize use cases:
 | SSO | - | Google, Microsoft | Google, Microsoft, Okta, Auth0, NetScaler |
 | Storage | Disk | Disk, S3, GCS, Azure | Disk, S3, GCS, Azure, MinIO, R2, and more |
 | Scaling | Single replica | Single replica | Multi-replica with HPA |
+| Image | `registry.apnotic.com/pwpush-pro` | `registry.apnotic.com/pwpush-pro-advanced` | `registry.apnotic.com/pwpush-pro-enterprise` |
 
 ## Configuration
 
@@ -111,11 +117,26 @@ Common Kustomize use cases:
 | `license.key` | Password Pusher Pro license key (required) | `""` |
 | `license.region` | License region (required) | `""` |
 | `image.repository` | Container image repository | `registry.apnotic.com/pwpush-pro` |
-| `image.tag` | Container image tag. Empty follows Chart.yaml `appVersion`. Pin a version to override. | `""` (`appVersion`) |
+| `image.tag` | Container image tag. Empty follows Chart.yaml `appVersion` (`1.11.0`). Pin a version to override. | `""` (`appVersion`) |
+| `image.pullPolicy` | Image pull policy | `IfNotPresent` |
 | `imagePullSecrets` | Image pull secrets for private registry | `[]` |
 | `replicaCount` | Number of pod replicas | `1` |
 | `strategy` | Deployment update strategy. Empty: Recreate for SQLite, RollingUpdate for PostgreSQL. Set `strategy.type` to override | `{}` |
 | `resources` | CPU/memory resource requests and limits | `{}` |
+
+Starter default is no resource requests. Example:
+
+```yaml
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+```
+
+Advanced and Enterprise values files set their own requests and limits.
 
 ### Storage
 
@@ -124,6 +145,8 @@ Common Kustomize use cases:
 | `storage.size` | Persistent volume size | `5Gi` |
 | `storage.storageClassName` | Storage class name | `""` |
 | `storage.accessModes` | PVC access modes | `[ReadWriteOnce]` |
+
+The chart always creates a PVC, mounts it at `/opt/PasswordPusher/storage`, and retains it on uninstall (`helm.sh/resource-policy: keep`). Enterprise values use `ReadWriteMany` and `10Gi`.
 
 ### Ingress
 
@@ -137,23 +160,29 @@ Common Kustomize use cases:
 
 ingress-nginx defaults cap request bodies at **1MB**. Copy the large-upload annotations from `values.yaml` (or see [Large file uploads](#large-file-uploads)) when you enable Ingress.
 
+### SQLite (Starter / Advanced)
+
+Default `database.type` is `sqlite`. Upgrades use `strategy.type: Recreate` so the old pod is stopped before the new one starts (avoids hanging on the ReadWriteOnce volume or running migrations while the old pod is still live). That means a brief downtime on upgrade. SQLite files stay on the existing PVC. Override with `strategy.type` (for example `--set strategy.type=RollingUpdate`).
+
 ### Database (Enterprise)
+
+Enterprise uses PostgreSQL: the bundled Bitnami subchart (`postgresql.enabled: true`) or an external/managed server (`postgresql.enabled: false` plus `database.host`).
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `database.type` | Database type (`sqlite` or `postgresql`) | `sqlite` |
-| `database.host` | External PostgreSQL host | `""` |
+| `database.host` | External PostgreSQL host. Required when `database.type=postgresql` and `postgresql.enabled=false` | `""` |
 | `database.port` | PostgreSQL port | `5432` |
 | `database.name` | Database name | `pwpush-pro` |
 | `database.user` | Database user | `pwpush-pro` |
-| `database.password` | Database password (auto-generated if empty) | `""` |
+| `database.password` | Database password (auto-generated if empty; set this for an external database) | `""` |
 | `postgresql.enabled` | Deploy bundled PostgreSQL subchart | `false` |
 | `postgresql.auth.existingSecret` | Secret shared by the app and bundled Postgres (`password` and `postgres-password` keys). Required on install when `postgresql.enabled` is true; upgrades warn in NOTES instead of failing | `""` |
 | `postgresql.image.registry` | Bundled PostgreSQL image registry | `docker.io` |
 | `postgresql.image.repository` | Bundled PostgreSQL image repository | `bitnamilegacy/postgresql` |
 | `postgresql.image.tag` | Bundled PostgreSQL image tag (Postgres 17) | `17.6.0-debian-12-r4` |
 
-The bundled database is **Postgres 17** via frozen [bitnamilegacy](https://hub.docker.com/r/bitnamilegacy/postgresql) images (no further updates). It matches self-hosted Pro (`postgres:17-alpine`). For production, use an external or managed PostgreSQL: set `postgresql.enabled: false` and `database.host` (see `examples/enterprise-external-db.yaml`).
+The bundled database is **Postgres 17** via frozen [bitnamilegacy](https://hub.docker.com/r/bitnamilegacy/postgresql) images (no further updates). It matches self-hosted Pro (`postgres:17-alpine`). For production, use an external or managed PostgreSQL: set `postgresql.enabled: false` and `database.host` (see `examples/enterprise-external-db.yaml`). External PostgreSQL needs four databases: `pwpush-pro`, `pwpush-pro-cache`, `pwpush-pro-cable`, and `pwpush-pro-queue`.
 
 **Bundled PostgreSQL requires `postgresql.auth.existingSecret`.** Without it, Bitnami generates a different password than the app uses, so the app cannot connect.
 
@@ -165,7 +194,9 @@ The bundled database is **Postgres 17** via frozen [bitnamilegacy](https://hub.d
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
-| `secrets.existingSecretName` | Use an existing Kubernetes Secret | `""` |
+| `secrets.existingSecretName` | Use an existing Kubernetes Secret for encryption keys, license, and DB credentials | `""` |
+
+On first install the chart generates encryption keys (`SECRET_KEY_BASE`, `PWPUSH_*`) and stores `LICENSE_KEY` / `LICENSE_REGION` in the same Secret. Use placeholders only in values files; do not commit real keys. For GitOps, pre-create the Secret and set `secrets.existingSecretName`.
 
 ### Large file uploads (Thruster)
 
@@ -316,9 +347,9 @@ helm upgrade my-push pwpush-pro/pwpush-pro
 
 Encryption keys and database data are preserved automatically across upgrades.
 
-The chart ships `image.tag` empty so the Deployment uses Chart.yaml `appVersion`. Bumping `appVersion` on a chart release is what changes the pod spec and pulls the new image (`pullPolicy: IfNotPresent`). If you previously set `image.tag: latest` (or `--set image.tag=latest`), remove it or pin a version; `latest` with `IfNotPresent` will not roll out new images.
+**SQLite (Starter/Advanced):** upgrades use Recreate, so there is a brief downtime while the old pod is replaced. Data stays on the existing PVC. Override with `strategy.type` if needed.
 
-Starter and Advanced (SQLite on a ReadWriteOnce volume) use `strategy.type: Recreate` so the old pod is stopped before the new one starts. That avoids a hung upgrade on the volume and running migrations while the old pod is still live. Enterprise (PostgreSQL) keeps RollingUpdate. Override with `strategy.type` if needed.
+The chart ships `image.tag` empty so the Deployment uses Chart.yaml `appVersion` (`1.11.0` in 0.2.3). Bumping `appVersion` on a chart release is what changes the pod spec and pulls the new image (`pullPolicy: IfNotPresent`). If you previously set `image.tag: latest` (or `--set image.tag=latest`), remove it or pin a version; `latest` with `IfNotPresent` will not roll out new images.
 
 ## Uninstalling
 
