@@ -2,6 +2,25 @@
 
 Release notes for the `pwpush-pro` Helm chart. chart-releaser copies this file into each GitHub Release body (entire file, latest version first).
 
+## 0.2.2
+
+Fix the bundled PostgreSQL image so Enterprise installs pull Postgres 17.
+
+### Changed
+
+- Pin the bundled database to `docker.io/bitnamilegacy/postgresql:17.6.0-debian-12-r4` (Postgres 17, matching self-hosted Pro's `postgres:17-alpine`). Bitnami removed free versioned tags from `docker.io/bitnami/*`, and `values-enterprise.yaml` previously set `17-alpine`, which exists only on the official `postgres` image.
+- Keep the Bitnami postgresql subchart on the 16.x line (`16.7.27`, appVersion 17.6.0). Dependabot ignores semver-major updates for `postgresql` so it will not jump to the 18.x / Postgres 18 chart.
+- bitnamilegacy images are frozen and receive no updates. Production should use an external or managed PostgreSQL (`postgresql.enabled: false` plus `database.host`; see `examples/enterprise-external-db.yaml`).
+
+### Upgrading
+
+```bash
+helm repo update
+helm upgrade <release> pwpush-pro/pwpush-pro --version 0.2.2
+```
+
+Enterprise installs that failed to pull `17-alpine` can upgrade in place; the new image starts Postgres 17 on the existing volume. Production should still use an external or managed PostgreSQL.
+
 ## 0.2.1
 
 Match the Pro image's 1 GiB Thruster request-body cap.

@@ -38,11 +38,17 @@ updates:
       prefix: "chore(deps)"
     # App image tags (pwpush-pro / -advanced / -enterprise) are bumped by the
     # chart release process, not Dependabot. Helm's updater also tracks images
-    # in values.yaml, so ignore those repositories. postgresql.image.tag in
-    # values-enterprise.yaml is still eligible.
+    # in values.yaml, so ignore those repositories.
+    #
+    # Stay on the Bitnami postgresql 16.x chart line (Postgres 17). A major
+    # bump (e.g. 18.x) would switch the bundled DB to Postgres 18 and break
+    # alignment with self-hosted Pro. Ignore semver-major; leave minor/patch.
     ignore:
       - dependency-name: "registry.apnotic.com/pwpush-pro*"
       - dependency-name: "pwpush-pro*"
+      - dependency-name: "postgresql"
+        update-types:
+          - "version-update:semver-major"
     groups:
       helm:
         applies-to: "version-updates"
