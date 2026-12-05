@@ -8,6 +8,11 @@
 {{- if and (eq .Values.database.type "postgresql") (not .Values.postgresql.enabled) (not .Values.secrets.existingSecretName) (not .Values.database.host) }}
 {{- fail "database.host is required when database.type=postgresql and postgresql.enabled=false" }}
 {{- end }}
+{{- /* Fresh install only: Bitnami generates a different password than the app unless they share existingSecret.
+    Upgrades must not fail — Postgres keeps the original password in its data volume. */}}
+{{- if and .Release.IsInstall .Values.postgresql.enabled (not .Values.postgresql.auth.existingSecret) }}
+{{- fail "Bundled PostgreSQL requires postgresql.auth.existingSecret on install so the app and Bitnami share the same password. Set it to a Secret with keys 'password' and 'postgres-password' (for example --set postgresql.auth.existingSecret=<release-name>-pwpush-pro). Without it, Bitnami generates a different password than the app uses. Starter/Advanced and Enterprise with an external database are unaffected." }}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:

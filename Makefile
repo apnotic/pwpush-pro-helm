@@ -22,7 +22,8 @@ template-advanced:
 template-enterprise:
 	helm template test-release $(CHART_DIR) \
 		-f $(CHART_DIR)/values-enterprise.yaml \
-		--set license.key=test-key
+		--set license.key=test-key \
+		--set postgresql.auth.existingSecret=test-release-pwpush-pro
 
 template: template-starter template-advanced template-enterprise
 
