@@ -27,7 +27,7 @@ Edit `charts/pwpush-pro/Chart.yaml` and bump the `version` field following [Sema
 | **Minor** | New features, new values, non-breaking changes | 0.1.0 -> 0.2.0 |
 | **Major** | Breaking changes to values schema or behavior | 0.1.0 -> 1.0.0 |
 
-If the release corresponds to a specific container image tag, also update `appVersion`.
+Always set `appVersion` to the container image tag this chart ships (registry tags omit the git `v` prefix, e.g. `1.11.0` not `v1.11.0`). `image.tag` defaults to empty and templates fall back to `appVersion`, so bumping `appVersion` is what makes `helm upgrade` roll out a new image. Users can still pin `image.tag` explicitly.
 
 ### 2. Add release notes
 
@@ -71,10 +71,13 @@ helm search repo pwpush-pro
 
 When a new Password Pusher Pro container image is published to `registry.apnotic.com`:
 
-1. Update `appVersion` in `Chart.yaml` to match the new image tag
-2. Bump the chart `version` (at minimum a patch bump)
-3. Add a changelog entry and refresh `artifacthub.io/changes`
-4. Commit and push
+1. Update `appVersion` in `Chart.yaml` to the new image tag (no `v` prefix; see `apnotic/pwpush-pro` `VERSION`, git tags `vX.Y.Z`, and https://docs.pwpush.com/releases/pro.json)
+2. Leave `image.tag` empty in `values.yaml` so templates use `{{ .Values.image.tag | default .Chart.AppVersion }}`
+3. Bump the chart `version` (at minimum a patch bump)
+4. Add a changelog entry and refresh `artifacthub.io/changes`
+5. Commit and push
+
+Do not set `image.tag: latest` in the chart defaults. That value never changes, so with `pullPolicy: IfNotPresent` nodes keep the cached image and `helm upgrade` will not roll out the new release. Users who want to pin a version can still set `image.tag` in their values.
 
 ## Rollback
 

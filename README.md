@@ -111,7 +111,7 @@ Common Kustomize use cases:
 | `license.key` | Password Pusher Pro license key (required) | `""` |
 | `license.region` | License region (required) | `""` |
 | `image.repository` | Container image repository | `registry.apnotic.com/pwpush-pro` |
-| `image.tag` | Container image tag | `latest` |
+| `image.tag` | Container image tag. Empty follows Chart.yaml `appVersion`. Pin a version to override. | `""` (`appVersion`) |
 | `imagePullSecrets` | Image pull secrets for private registry | `[]` |
 | `replicaCount` | Number of pod replicas | `1` |
 | `resources` | CPU/memory resource requests and limits | `{}` |
@@ -307,6 +307,8 @@ helm upgrade my-push pwpush-pro/pwpush-pro
 ```
 
 Encryption keys and database data are preserved automatically across upgrades.
+
+The chart ships `image.tag` empty so the Deployment uses Chart.yaml `appVersion`. Bumping `appVersion` on a chart release is what changes the pod spec and pulls the new image (`pullPolicy: IfNotPresent`). If you previously set `image.tag: latest` (or `--set image.tag=latest`), remove it or pin a version; `latest` with `IfNotPresent` will not roll out new images.
 
 ## Uninstalling
 
