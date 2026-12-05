@@ -25,7 +25,7 @@ spec:
     chart: pwpush-pro
     repoURL: https://apnotic.github.io/pwpush-pro-helm
     # IMPORTANT: Pin to a specific version for reproducible deployments
-    targetRevision: 0.1.1
+    targetRevision: 0.2.4
     helm:
       # Use the appropriate values file for your edition:
       # - values.yaml (default, Starter)

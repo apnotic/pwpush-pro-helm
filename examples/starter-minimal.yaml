@@ -5,6 +5,7 @@
 
 license:
   key: "YOUR_LICENSE_KEY"
+  region: "YOUR_REGION"
 
 imagePullSecrets:
   - name: regcred

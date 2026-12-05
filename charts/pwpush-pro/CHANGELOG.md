@@ -2,6 +2,33 @@
 
 Release notes for the `pwpush-pro` Helm chart. chart-releaser copies this file into each GitHub Release body (entire file, latest version first).
 
+## 0.2.4
+
+Chart fixes and guards for self-hosted Pro. `appVersion` remains **1.11.0**. Existing installs keep working on `helm upgrade`; new strictness fails only on fresh install.
+
+### Added
+
+- Bundled PostgreSQL: fail on install unless `postgresql.auth.existingSecret` is set so the app and Bitnami share the same password; upgrades warn in NOTES instead (#14).
+- SQLite (Starter/Advanced): Deployment `strategy.type: Recreate` so upgrades do not hang on the ReadWriteOnce volume or run migrations while the old pod is still live (#15).
+- `database.existingSecretName` now mounts that Secret into the app (`envFrom`). Required keys: `DB_PASSWORD`, `DATABASE_URL`, `CACHE_DATABASE_URL`, `CABLE_DATABASE_URL`, `QUEUE_DATABASE_URL`, `BLAZER_DATABASE_URL`. Unset behaviour is unchanged. For bundled Postgres, set `postgresql.auth.existingSecret` to the same name and include `password` and `postgres-password`.
+- `license.region` is required on install (`--set license.region=YOUR_REGION`). Upgrades warn in NOTES and keep working.
+- External PostgreSQL: fail on install if neither `database.password` nor `database.existingSecretName` is set. Upgrades reuse `DB_PASSWORD` from the existing Secret via lookup when present, and warn in NOTES.
+
+### Changed
+
+- README: self-hosted Pro intro (no Beta badge); install examples set `license.region`; documented Recreate and the bundled Postgres guard (#16).
+- SQLite Recreate sets `rollingUpdate: null` so upgrades from 0.2.2 and earlier do not fail with `spec.strategy.rollingUpdate: Forbidden`.
+- Argo CD examples pin `targetRevision: 0.2.4`.
+
+### Upgrading
+
+```bash
+helm repo update
+helm upgrade <release> pwpush-pro/pwpush-pro --version 0.2.4
+```
+
+Set `license.region` if you have not already. Existing releases upgrade without it; NOTES warns until it is set. Starter/Advanced SQLite upgrades replace the pod (brief downtime); data stays on the PVC.
+
 ## 0.2.3
 
 Default the app image tag to Chart.yaml `appVersion` so `helm upgrade` rolls out new releases.

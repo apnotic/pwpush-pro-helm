@@ -3,6 +3,7 @@
 # Usage:
 #   helm install my-push pwpush-pro/pwpush-pro -f values-enterprise.yaml \
 #     --set license.key=XXX \
+#     --set license.region=YOUR_REGION \
 #     --set postgresql.auth.existingSecret=my-push-pwpush-pro
 
 edition: enterprise

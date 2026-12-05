@@ -68,7 +68,7 @@ spec:
   source:
     chart: pwpush-pro
     repoURL: https://apnotic.github.io/pwpush-pro-helm
-    targetRevision: 0.1.1  # Pin to specific version
+    targetRevision: 0.2.4  # Pin to specific version
     helm:
       valueFiles:
         - values.yaml  # Base configuration
@@ -185,7 +185,7 @@ spec:
   source:
     chart: pwpush-pro
     repoURL: https://apnotic.github.io/pwpush-pro-helm
-    targetRevision: 0.1.1
+    targetRevision: 0.2.4
     helm:
       values: |
         edition: starter
@@ -220,7 +220,7 @@ spec:
   source:
     chart: pwpush-pro
     repoURL: https://apnotic.github.io/pwpush-pro-helm
-    targetRevision: 0.1.1
+    targetRevision: 0.2.4
     helm:
       valueFiles:
         - values-advanced.yaml
@@ -261,7 +261,7 @@ spec:
   source:
     chart: pwpush-pro
     repoURL: https://apnotic.github.io/pwpush-pro-helm
-    targetRevision: 0.1.1
+    targetRevision: 0.2.4
     helm:
       valueFiles:
         - values-enterprise.yaml
@@ -348,7 +348,7 @@ spec:
       source:
         chart: pwpush-pro
         repoURL: https://apnotic.github.io/pwpush-pro-helm
-        targetRevision: 0.1.1
+        targetRevision: 0.2.4
         helm:
           valueFiles:
             - '{{valuesFile}}'
@@ -368,7 +368,7 @@ spec:
 
 ## Best Practices
 
-1. **Pin Chart Versions**: Always use specific chart versions (`targetRevision: 0.1.1`) instead of `latest` for reproducible deployments
+1. **Pin Chart Versions**: Always use specific chart versions (`targetRevision: 0.2.4`) instead of `latest` for reproducible deployments
 
 2. **Separate Config from Source**: Keep environment-specific values files in a separate GitOps configuration repository
 
@@ -463,7 +463,7 @@ kind: Kustomization
 helmCharts:
   - name: pwpush-pro
     repo: https://apnotic.github.io/pwpush-pro-helm
-    version: 0.1.1
+    version: 0.2.4
     releaseName: pwpush-pro
     namespace: pwpush
     valuesFile: values.yaml
