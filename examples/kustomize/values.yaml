@@ -25,7 +25,8 @@ edition: starter  # starter, advanced, or enterprise
 # - Enterprise: registry.apnotic.com/pwpush-pro-enterprise
 image:
   repository: registry.apnotic.com/pwpush-pro
-  tag: latest
+  # Empty follows Chart.yaml appVersion. Pin a version to override.
+  tag: ""
   pullPolicy: IfNotPresent
 
 # Image pull secret for private registry

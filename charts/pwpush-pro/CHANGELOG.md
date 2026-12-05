@@ -2,6 +2,25 @@
 
 Release notes for the `pwpush-pro` Helm chart. chart-releaser copies this file into each GitHub Release body (entire file, latest version first).
 
+## 0.2.3
+
+Default the app image tag to Chart.yaml `appVersion` so `helm upgrade` rolls out new releases.
+
+### Changed
+
+- `image.tag` now defaults to `""`. The Deployment already uses `{{ .Values.image.tag | default .Chart.AppVersion }}`, so an empty tag follows `appVersion`. Previously `tag: latest` with `pullPolicy: IfNotPresent` left the pod spec unchanged on upgrade, so nodes kept the cached image.
+- `appVersion` set to `1.11.0` (latest published Self Hosted Pro). Registry tags omit the git `v` prefix (`registry.apnotic.com/pwpush-pro:1.11.0`).
+- Users can still pin `image.tag` explicitly.
+
+### Upgrading
+
+```bash
+helm repo update
+helm upgrade <release> pwpush-pro/pwpush-pro --version 0.2.3
+```
+
+If you previously set `image.tag: latest` (or `--set image.tag=latest`), remove it so the chart follows `appVersion`, or pin a version. Combined with `pullPolicy: IfNotPresent`, `latest` will not pick up new images.
+
 ## 0.2.2
 
 Fix the bundled PostgreSQL image so Enterprise installs pull Postgres 17.
