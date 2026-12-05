@@ -3,6 +3,42 @@ entries:
   pwpush-pro:
   - annotations:
       artifacthub.io/changes: |
+        - kind: fixed
+          description: Bundled PostgreSQL now pulls docker.io/bitnamilegacy/postgresql:17.6.0-debian-12-r4 (Postgres 17, matching self-hosted Pro). bitnamilegacy images are frozen with no updates; production should use an external or managed PostgreSQL.
+        - kind: changed
+          description: PostgreSQL subchart stays on the 16.x line (16.7.27). Dependabot ignores semver-major updates for postgresql so it will not jump to the 18.x / Postgres 18 chart.
+    apiVersion: v2
+    appVersion: latest
+    created: "2026-12-05T14:44:27.78974211Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: 16.7.27
+    description: Password Pusher Pro - Securely exchange sensitive information with
+      automatic expiration and deletion
+    digest: 67f8a79481c6c865aefebcbd3f943018a543d4f72d79f7e6fb73cec0ea8d1791
+    home: https://pwpush.com
+    icon: https://eu.pwpush.com/icon.png
+    keywords:
+    - password
+    - secret
+    - sharing
+    - security
+    - encryption
+    maintainers:
+    - email: support@pwpush.com
+      name: Apnotic
+      url: https://apnotic.com
+    name: pwpush-pro
+    sources:
+    - https://github.com/apnotic/pwpush-pro-helm
+    type: application
+    urls:
+    - https://github.com/apnotic/pwpush-pro-helm/releases/download/pwpush-pro-0.2.2/pwpush-pro-0.2.2.tgz
+    version: 0.2.2
+  - annotations:
+      artifacthub.io/changes: |
         - kind: added
           description: uploads.maxRequestBody default 1073741824 (1 GiB) sets Thruster MAX_REQUEST_BODY; 0 is unlimited; empty omits the env var so the image default applies; extraEnv takes precedence.
     apiVersion: v2
@@ -125,4 +161,4 @@ entries:
     urls:
     - https://github.com/apnotic/pwpush-pro-helm/releases/download/pwpush-pro-0.1.0/pwpush-pro-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T17:30:04.310081685Z"
+generated: "2026-12-05T14:44:27.789765283Z"
