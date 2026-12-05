@@ -8,7 +8,9 @@ edition: starter
 
 image:
   repository: registry.apnotic.com/pwpush-pro
-  tag: latest
+  # Empty uses Chart.yaml appVersion so helm upgrade rolls out new releases.
+  # Pin explicitly if needed, e.g. tag: "1.11.0"
+  tag: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []

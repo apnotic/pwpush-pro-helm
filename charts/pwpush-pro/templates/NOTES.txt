@@ -10,13 +10,25 @@ WARNING: No license key provided. Set license.key to activate your installation:
 
 {{- end }}
 
-{{- if and (eq .Values.database.type "postgresql") .Values.postgresql.enabled (not .Values.postgresql.auth.existingSecret) }}
+{{- if and .Release.IsUpgrade .Values.postgresql.enabled (not .Values.postgresql.auth.existingSecret) }}
 
-WARNING: postgresql.auth.existingSecret is not set. The database password
-may not be synchronized between the app and PostgreSQL. Set it with:
+************************************************************************
+WARNING: postgresql.auth.existingSecret is not set.
+
+Bundled PostgreSQL only works if the app and Bitnami share the same
+password. Set postgresql.auth.existingSecret to a Secret that contains
+the CURRENT database password. Postgres keeps the original password in
+its data volume; a newly generated password will not work.
+
+Required keys (see postgresql.auth.secretKeys in values-enterprise.yaml):
+  - password            (user password; also used as DB_PASSWORD)
+  - postgres-password   (admin password)
+
+Example (only if this Secret already holds the current Postgres password):
 
   helm upgrade {{ .Release.Name }} pwpush-pro/pwpush-pro \
     --set postgresql.auth.existingSecret={{ include "pwpush-pro.dbSecretName" . }}
+************************************************************************
 
 {{- end }}
 

@@ -2,8 +2,8 @@ apiVersion: v2
 name: pwpush-pro
 description: Password Pusher Pro - Securely exchange sensitive information with automatic expiration and deletion
 type: application
-version: 0.2.2
-appVersion: "latest"
+version: 0.2.3
+appVersion: "1.11.0"
 
 home: https://pwpush.com
 icon: https://eu.pwpush.com/icon.png
@@ -30,7 +30,7 @@ dependencies:
 
 annotations:
   artifacthub.io/changes: |
-    - kind: fixed
-      description: Bundled PostgreSQL now pulls docker.io/bitnamilegacy/postgresql:17.6.0-debian-12-r4 (Postgres 17, matching self-hosted Pro). bitnamilegacy images are frozen with no updates; production should use an external or managed PostgreSQL.
     - kind: changed
-      description: PostgreSQL subchart stays on the 16.x line (16.7.27). Dependabot ignores semver-major updates for postgresql so it will not jump to the 18.x / Postgres 18 chart.
+      description: image.tag now defaults to empty and templates use Chart.yaml appVersion, so helm upgrade rolls out new app releases. Pin image.tag to override.
+    - kind: changed
+      description: appVersion set to 1.11.0 (latest published Self Hosted Pro; registry tags omit the git v prefix).
