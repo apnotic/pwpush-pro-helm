@@ -24,7 +24,7 @@ keywords:
 
 dependencies:
   - name: postgresql
-    version: "16.4.7"
+    version: 18.12.31
     repository: https://charts.bitnami.com/bitnami
     condition: postgresql.enabled
 
