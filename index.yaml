@@ -3,6 +3,48 @@ entries:
   pwpush-pro:
   - annotations:
       artifacthub.io/changes: |
+        - kind: added
+          description: Bundled PostgreSQL fails on install unless postgresql.auth.existingSecret is set; upgrades warn in NOTES.
+        - kind: added
+          description: SQLite editions use Deployment strategy Recreate (rollingUpdate cleared) so upgrades do not hang on the ReadWriteOnce volume.
+        - kind: added
+          description: database.existingSecretName is wired into the app (envFrom). For bundled Postgres, set postgresql.auth.existingSecret to the same Secret name.
+        - kind: added
+          description: license.region is required on install; upgrades warn in NOTES and keep working.
+        - kind: fixed
+          description: External PostgreSQL no longer auto-generates a random password on install; set database.password or database.existingSecretName.
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-05T15:54:02.476133534Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: 16.7.27
+    description: Password Pusher Pro - Securely exchange sensitive information with
+      automatic expiration and deletion
+    digest: 0332e106264a2efa9b1571d1c99f627b4f98d076ae52fc7e2d1c8ba1cd2961a9
+    home: https://pwpush.com
+    icon: https://eu.pwpush.com/icon.png
+    keywords:
+    - password
+    - secret
+    - sharing
+    - security
+    - encryption
+    maintainers:
+    - email: support@pwpush.com
+      name: Apnotic
+      url: https://apnotic.com
+    name: pwpush-pro
+    sources:
+    - https://github.com/apnotic/pwpush-pro-helm
+    type: application
+    urls:
+    - https://github.com/apnotic/pwpush-pro-helm/releases/download/pwpush-pro-0.2.4/pwpush-pro-0.2.4.tgz
+    version: 0.2.4
+  - annotations:
+      artifacthub.io/changes: |
         - kind: changed
           description: image.tag now defaults to empty and templates use Chart.yaml appVersion, so helm upgrade rolls out new app releases. Pin image.tag to override.
         - kind: changed
@@ -197,4 +239,4 @@ entries:
     urls:
     - https://github.com/apnotic/pwpush-pro-helm/releases/download/pwpush-pro-0.1.0/pwpush-pro-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-05T15:22:04.464528538Z"
+generated: "2026-12-05T15:54:02.47614949Z"
