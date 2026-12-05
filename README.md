@@ -385,5 +385,6 @@ For detailed guides, see:
 ## Support
 
 - Documentation: https://docs.pwpush.com
+- Kubernetes (self-hosted Pro): https://docs.pwpush.com/docs/pro-self-hosted-kubernetes/
 - Support: https://docs.pwpush.com/docs/support/
 - FAQ: https://docs.pwpush.com/docs/faq/

@@ -87,7 +87,7 @@ Do not set `image.tag: latest` in the chart defaults. That value never changes, 
 
 ## Notes
 
-- The `gh-pages` branch is managed automatically by chart-releaser. Do not edit it manually.
+- chart-releaser updates only `index.yaml` on `gh-pages`. Leave packaged `.tgz` files (GitHub Release assets) and the landing page (`index.html`, `.nojekyll`) in place.
 - Chart releases are immutable. To fix a released version, bump the version number and release again.
 - The `skip_existing: true` flag in the release workflow prevents failures when re-pushing the same version.
 - `CR_RELEASE_NOTES_FILE` is `CHANGELOG.md`, relative to the chart directory. chart-releaser v1.6.1 reads that file from the packaged chart; if it is missing, the GitHub Release body falls back to the chart `description`.
