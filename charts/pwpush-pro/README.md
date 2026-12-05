@@ -19,3 +19,5 @@ helm install my-push pwpush-pro/pwpush-pro --set license.key=YOUR_KEY --set imag
 - `values.yaml` -- Starter Edition defaults
 - `values-advanced.yaml` -- Advanced Edition overrides
 - `values-enterprise.yaml` -- Enterprise Edition overrides (PostgreSQL, HA)
+
+Enterprise's bundled database is Postgres 17 (`docker.io/bitnamilegacy/postgresql:17.6.0-debian-12-r4`). Those images are frozen; production should use an external or managed PostgreSQL. See the repository README [Database (Enterprise)](../../README.md#database-enterprise) section.

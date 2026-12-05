@@ -147,6 +147,11 @@ ingress-nginx defaults cap request bodies at **1MB**. Copy the large-upload anno
 | `database.user` | Database user | `pwpush-pro` |
 | `database.password` | Database password (auto-generated if empty) | `""` |
 | `postgresql.enabled` | Deploy bundled PostgreSQL subchart | `false` |
+| `postgresql.image.registry` | Bundled PostgreSQL image registry | `docker.io` |
+| `postgresql.image.repository` | Bundled PostgreSQL image repository | `bitnamilegacy/postgresql` |
+| `postgresql.image.tag` | Bundled PostgreSQL image tag (Postgres 17) | `17.6.0-debian-12-r4` |
+
+The bundled database is **Postgres 17** via frozen [bitnamilegacy](https://hub.docker.com/r/bitnamilegacy/postgresql) images (no further updates). It matches self-hosted Pro (`postgres:17-alpine`). For production, use an external or managed PostgreSQL: set `postgresql.enabled: false` and `database.host` (see `examples/enterprise-external-db.yaml`).
 
 ### Secrets
 

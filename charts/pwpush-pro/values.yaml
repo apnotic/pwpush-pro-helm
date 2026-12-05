@@ -122,10 +122,19 @@ extraEnv: {}
 extraSecretEnv: {}
   # AWS_SECRET_ACCESS_KEY: "your-secret-key"
 
-# PostgreSQL subchart (Bitnami)
-# Only used when database.type=postgresql
+# PostgreSQL subchart (Bitnami 16.x, Postgres 17)
+# Only used when database.type=postgresql (Enterprise).
+#
+# Bitnami removed free versioned tags from docker.io/bitnami/*, so the
+# bundled DB uses docker.io/bitnamilegacy/postgresql. Those images are
+# frozen and receive no updates. Production should use an external or
+# managed PostgreSQL instead (see examples/enterprise-external-db.yaml).
 postgresql:
   enabled: false
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/postgresql
+    tag: 17.6.0-debian-12-r4
 
 # Horizontal Pod Autoscaler
 autoscaling:
