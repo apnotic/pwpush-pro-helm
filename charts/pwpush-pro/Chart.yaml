@@ -2,7 +2,7 @@ apiVersion: v2
 name: pwpush-pro
 description: Password Pusher Pro - Securely exchange sensitive information with automatic expiration and deletion
 type: application
-version: 0.2.1
+version: 0.2.2
 appVersion: "latest"
 
 home: https://pwpush.com
@@ -24,11 +24,13 @@ keywords:
 
 dependencies:
   - name: postgresql
-    version: "16.4.7"
+    version: "16.7.27"
     repository: https://charts.bitnami.com/bitnami
     condition: postgresql.enabled
 
 annotations:
   artifacthub.io/changes: |
-    - kind: added
-      description: uploads.maxRequestBody default 1073741824 (1 GiB) sets Thruster MAX_REQUEST_BODY; 0 is unlimited; empty omits the env var so the image default applies; extraEnv takes precedence.
+    - kind: fixed
+      description: Bundled PostgreSQL now pulls docker.io/bitnamilegacy/postgresql:17.6.0-debian-12-r4 (Postgres 17, matching self-hosted Pro). bitnamilegacy images are frozen with no updates; production should use an external or managed PostgreSQL.
+    - kind: changed
+      description: PostgreSQL subchart stays on the 16.x line (16.7.27). Dependabot ignores semver-major updates for postgresql so it will not jump to the 18.x / Postgres 18 chart.
