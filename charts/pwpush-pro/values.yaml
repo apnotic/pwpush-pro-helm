@@ -118,7 +118,7 @@ strategy: {}
 # Large file uploads: Thruster (HTTP proxy in front of Rails) timeouts and
 # request body cap. Image defaults are HTTP_READ_TIMEOUT=900,
 # HTTP_WRITE_TIMEOUT=900 (15 min, about 1GB at ~10 Mbps), and
-# MAX_REQUEST_BODY=1073741824 (1 GiB). HTTP_IDLE_TIMEOUT stays at the image
+# MAX_REQUEST_BODY=4294967296 (4 GiB). HTTP_IDLE_TIMEOUT stays at the image
 # default of 60 (idle keep-alive connections only; it does not govern upload
 # duration). Values are injected into the pod only when set, so clearing a
 # field leaves the image default in place. extraEnv can still override any of
@@ -127,7 +127,7 @@ strategy: {}
 uploads:
   httpReadTimeout: 900
   httpWriteTimeout: 900
-  maxRequestBody: "1073741824"  # 1 GiB; 0 = unlimited
+  maxRequestBody: "4294967296"  # 4 GiB; 0 = unlimited
   # httpIdleTimeout: 60
 
 # Additional environment variables (non-sensitive, stored in ConfigMap)
