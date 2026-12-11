@@ -6,7 +6,7 @@ See the [repository README](../../README.md) for full documentation, quick start
 
 ## Large file uploads
 
-The chart defaults Thruster `HTTP_READ_TIMEOUT` / `HTTP_WRITE_TIMEOUT` to **900** seconds and `MAX_REQUEST_BODY` to **1073741824** (1 GiB), and documents ingress-nginx annotations for unlimited body size, disabled request buffering, and 900s proxy timeouts. Set `uploads.maxRequestBody` to `0` for unlimited. See the repository README [Large file uploads](../../README.md#large-file-uploads) section for Traefik, AWS ALB, GKE, Azure Application Gateway, Cloudflare's 100MB cap, `/tmp` ephemeral-storage, and PVC sizing.
+The chart defaults Thruster `HTTP_READ_TIMEOUT` / `HTTP_WRITE_TIMEOUT` to **900** seconds and `MAX_REQUEST_BODY` to **4294967296** (4 GiB), and documents ingress-nginx annotations for unlimited body size, disabled request buffering, and 900s proxy timeouts. Set `uploads.maxRequestBody` to `0` for unlimited. See the repository README [Large file uploads](../../README.md#large-file-uploads) section for Traefik, AWS ALB, GKE, Azure Application Gateway, Cloudflare's 100MB cap, `/tmp` ephemeral-storage, and PVC sizing.
 
 The app image tag defaults to Chart.yaml `appVersion` (`image.tag: ""`). Pin `image.tag` to override.
 

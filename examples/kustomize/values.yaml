@@ -93,12 +93,12 @@ autoscaling:
   targetCPUUtilizationPercentage: 70
 
 # Thruster timeouts (seconds) and body cap (bytes). Leave unset to use
-# chart/image defaults (900/900 and 1 GiB). Set maxRequestBody to 0 for unlimited.
+# chart/image defaults (900/900 and 4 GiB). Set maxRequestBody to 0 for unlimited.
 # HTTP_IDLE_TIMEOUT is idle keep-alive only (image default 60); do not raise it for uploads.
 uploads:
   httpReadTimeout: 900
   httpWriteTimeout: 900
-  maxRequestBody: "1073741824"
+  maxRequestBody: "4294967296"
 
 # Additional environment variables (non-sensitive)
 extraEnv: {}
